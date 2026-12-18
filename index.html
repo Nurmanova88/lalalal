@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B3B36">
+<meta name="description" content="Что надеть — образы из вашего гардероба с учётом погоды">
+<title>Что надеть</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B3B36'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23F5D547'%3E✦%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F0;--ink:#0B3B36;--mut:#4F6B65;--ac:#0F7F70;--tag:#F5D547;--soft:#DCEAE3;--seam:#B9D2C7;--err:#B3261E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px/1.5 Onest,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:Unbounded,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px 14px 14px 4px;background:var(--ink);color:#fff;font-weight:700;transition:transform .15s,background .2s}
+.btn:hover{background:#12544c}.btn:active{transform:scale(.97)}
+.btn.tag{background:var(--tag);color:var(--ink)}.btn.tag:hover{background:#ffe066}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{padding:9px 14px;font-size:14px}
+.btn.full{width:100%}
+.card{position:relative;background:#fff;border-radius:22px 22px 22px 6px;padding:20px;margin-bottom:16px}
+.card::after{content:"";position:absolute;inset:6px;border:1.5px dashed var(--seam);border-radius:17px 17px 17px 3px;pointer-events:none}
+.card>*{position:relative;z-index:1}
+.muted{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pane-title{font-size:clamp(24px,5vw,34px);margin-bottom:6px}
+.pane-sub{color:var(--mut);margin-bottom:20px;max-width:56ch}
+.empty{padding:32px 12px;text-align:center;color:var(--mut)}
+
+/* welcome */
+#welcome{position:relative;overflow:hidden;min-height:100dvh;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:32px 24px calc(40px + env(safe-area-inset-bottom))}
+.thread{position:absolute;inset:0;pointer-events:none}
+.thread i{position:absolute;left:-10%;width:120%;height:0;border-top:2px dashed rgba(220,234,227,.22);transform:rotate(-8deg)}
+.hang{position:absolute;top:0;right:max(8vw,24px);width:2px;height:22vh;background:rgba(255,255,255,.5);transform-origin:top;animation:sway 5s ease-in-out infinite alternate}
+.hang b{position:absolute;bottom:-86px;left:-46px;width:92px;height:86px;background:var(--tag);color:var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 13px Unbounded,sans-serif;text-align:center;clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%)}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.w-title{position:relative;font-size:clamp(40px,11vw,92px);max-width:11ch}
+.w-sub{position:relative;margin:18px 0 28px;max-width:40ch;color:#C9DDD5;font-size:18px}
+#welcome .btn{position:relative;align-self:flex-start;font-size:17px;padding:16px 30px}
+
+/* auth */
+#auth{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:410px}
+.tabs{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin:14px 0 18px}
+.tabs button{flex:1;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}
+.tabs button.on{background:var(--ink);color:#fff}
+.field{margin-bottom:14px}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.field input,.inp,select{width:100%;padding:13px 14px;border:1.5px solid var(--seam);border-radius:12px;background:#fff;font-size:16px}
+.field input:focus,.inp:focus,select:focus{border-color:var(--ac);outline:none;box-shadow:0 0 0 3px #0F7F7030}
+.err{color:var(--err);font-size:14px;min-height:21px;margin-top:10px}
+
+/* shell */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(238,243,240,.92);backdrop-filter:blur(12px);display:flex;align-items:center;gap:16px;padding:12px 22px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--seam)}
+.brand{font:700 18px Unbounded,sans-serif;white-space:nowrap}.brand span{color:var(--ac)}
+.nav{display:flex;gap:2px;flex:1;justify-content:center}
+.nav button{padding:8px 14px;border-radius:999px;font-weight:700;color:var(--mut);font-size:14px}
+.nav button.on{background:var(--ink);color:#fff}
+.chip{background:var(--soft);padding:7px 13px;border-radius:999px;font-weight:700;font-size:13px}
+main{max-width:1040px;margin:0 auto;padding:24px 18px calc(100px + env(safe-area-inset-bottom))}
+.pane{display:none}.pane.on{display:block}
+.bnav{display:none;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);border-radius:22px;padding:6px;justify-content:space-around}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;color:#9FC2B6;font-size:11px;font-weight:700;padding:6px 8px;border-radius:16px;min-width:56px}
+.bnav button i{font-style:normal;font-size:20px}.bnav button.on{background:var(--tag);color:var(--ink)}
+@media(max-width:820px){.nav{display:none}.bnav{display:flex}.hdr{justify-content:space-between}}
+
+/* home */
+.hero{background:var(--ink);color:#fff;border-radius:28px 28px 28px 8px;padding:28px 24px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(24px,5.5vw,40px);max-width:16ch}
+.hero .stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.12);padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px}
+.wx{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.wx-i{font-size:38px;width:62px;height:62px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wx-t{font:700 22px Unbounded,sans-serif}
+.tip{background:var(--soft);padding:11px 14px;border-radius:12px;margin:10px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border-radius:18px;padding:18px 14px;text-align:left;font-weight:700;display:flex;flex-direction:column;gap:12px;min-height:116px;justify-content:space-between;transition:transform .15s}
+.tile:active{transform:scale(.97)}.tile:nth-child(2){border-radius:18px 18px 4px 18px}.tile:nth-child(3){border-radius:4px 18px 18px 18px}
+.tile i{font-style:normal;font-size:28px}
+
+/* wardrobe */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.it{background:#fff;border-radius:16px 16px 16px 4px;overflow:hidden}
+.it img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--soft)}
+.it div{padding:10px 12px}.it b{display:block;word-break:break-word}
+.del{color:var(--err);font-size:13px;font-weight:700;padding:6px 0 0}
+
+/* podbor */
+.sel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.vars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.thumbs img{width:62px;height:62px;border-radius:12px;object-fit:cover;background:var(--soft)}
+
+/* fitting */
+.fit{display:flex;gap:18px;align-items:flex-start}
+@media(max-width:860px){.fit{flex-direction:column;align-items:stretch}}
+.stage{flex:0 0 auto;background:#fff;border-radius:26px;padding:22px 10px 14px;width:100%;max-width:340px;margin:0 auto;text-align:center;touch-action:pan-y;user-select:none}
+.persp{perspective:800px;width:190px;margin:0 auto}
+.rot{transform-style:preserve-3d;transition:transform .1s}
+.mq{position:relative;width:170px;height:330px;margin:0 auto}
+.mq svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;cursor:pointer;font-size:11px;color:var(--ac);font-weight:700;border:1.5px dashed transparent}
+.zone:hover{border-color:var(--ac)}
+.zone img{width:100%;height:100%;object-fit:contain}
+.z-head{left:65px;top:6px;width:40px;height:40px;border-radius:50%}
+.z-outer{left:20px;top:56px;width:130px;height:122px}
+.z-top{left:32px;top:60px;width:106px;height:98px}
+.z-bottom{left:34px;top:166px;width:102px;height:92px}
+.z-shoe{left:42px;top:264px;width:38px;height:28px}.z-shoe.r{left:90px}
+.panel{flex:1;background:#fff;border-radius:22px;padding:16px;min-width:0}
+.ftabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.ftabs button{padding:8px 14px;border-radius:999px;background:var(--soft);font-weight:700;font-size:13px;white-space:nowrap}
+.ftabs button.on{background:var(--ink);color:#fff}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:300px;overflow-y:auto}
+.fgrid button{aspect-ratio:1;border-radius:12px;overflow:hidden;border:2.5px solid transparent;background:var(--soft)}
+.fgrid button.on{border-color:var(--ac)}.fgrid img{width:100%;height:100%;object-fit:cover}
+
+/* ideas */
+.tr{margin-bottom:12px}.tr h3{font-size:16px;margin-bottom:6px}
+.pal{display:flex;gap:8px;margin-top:10px}.pal span{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--seam)}
+.step{display:flex;gap:12px;padding:12px 0;border-top:1px dashed var(--seam)}
+.step:first-of-type{border:0}.step b{display:block}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(11,59,54,.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.mcard{background:#fff;border-radius:24px 24px 24px 6px;padding:22px;width:100%;max-width:430px;max-height:94dvh;overflow-y:auto}
+.mcard h3{margin-bottom:12px;font-size:18px}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#0a2420;aspect-ratio:4/5;max-height:360px;margin-bottom:10px}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;z-index:200;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <div class="thread"><i style="top:18%"></i><i style="top:44%"></i><i style="top:70%"></i></div>
+  <div class="hang" aria-hidden="true"><b>из вашего шкафа</b></div>
+  <h1 class="w-title">Что надеть сегодня?</h1>
+  <p class="w-sub">Сфотографируйте свои вещи один раз — дальше сервис сам соберёт образы под погоду и случай.</p>
+  <button class="btn tag" onclick="showAuth()">Начать</button>
+</div>
+
+<div id="auth" class="hidden">
+  <div class="card auth-card">
+    <h2 class="disp" style="font-size:22px">Что надеть</h2>
+    <div class="tabs" role="tablist"><button id="t-reg" class="on" onclick="authTab(0)">Регистрация</button><button id="t-log" onclick="authTab(1)">Вход</button></div>
+    <div class="field"><label for="a-name">Логин</label><input id="a-name" autocomplete="username" placeholder="kate_style" maxlength="20" autocapitalize="none"></div>
+    <div class="field"><label for="a-pass">Пароль</label><input id="a-pass" type="password" autocomplete="current-password" placeholder="Не короче 8 символов, буквы и цифры"></div>
+    <div class="field" id="f-pass2"><label for="a-pass2">Повторите пароль</label><input id="a-pass2" type="password" autocomplete="new-password"></div>
+    <button class="btn full" id="a-btn" onclick="doAuth()">Создать аккаунт</button>
+    <p class="err" id="a-err" role="alert"></p>
+    <p class="muted">Пароль не хранится: сохраняется только его защищённый хэш. Данные остаются на этом устройстве.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="hdr">
+    <div class="brand">Что надеть<span>✦</span></div>
+    <nav class="nav" id="topnav" aria-label="Разделы"></nav>
+    <div class="row"><span class="chip" id="chip"></span><button class="btn ghost sm" onclick="logout()">Выйти</button></div>
+  </header>
+  <main>
+    <section class="pane on" id="p-home"></section><section class="pane" id="p-wardrobe"></section>
+    <section class="pane" id="p-podbor"></section><section class="pane" id="p-fitting"></section>
+    <section class="pane" id="p-outfits"></section><section class="pane" id="p-ideas"></section>
+  </main>
+  <nav class="bnav" id="bnav" aria-label="Разделы"></nav>
+</div>
+
+<div class="modal hidden" id="camModal" role="dialog" aria-modal="true" aria-labelledby="camTitle">
+  <div class="mcard">
+    <h3 id="camTitle">Новая вещь</h3>
+    <div class="cam"><video id="cv" autoplay playsinline muted></video><img id="shot" alt="Снимок вещи" class="hidden"></div>
+    <p class="muted" id="cs" style="margin-bottom:10px"></p>
+    <input type="file" accept="image/*" capture="environment" id="fcam" class="hidden">
+    <input type="file" accept="image/*" id="fgal" class="hidden">
+    <div id="camCtl">
+      <div class="row" style="margin-bottom:10px"><button class="btn tag" onclick="shoot()">📸 Снять</button><button class="btn ghost" onclick="flipCam()">↻ Другая камера</button></div>
+      <div class="row"><button class="btn ghost sm" onclick="$('fcam').click()">📱 Камера телефона</button><button class="btn ghost sm" onclick="$('fgal').click()">🖼 Галерея</button></div>
+    </div>
+    <div id="itemForm" class="hidden">
+      <input class="inp" id="i-name" placeholder="Название: красная юбка" maxlength="40" style="margin-bottom:10px">
+      <div class="sel"><select id="i-cat" aria-label="Категория"></select><select id="i-season" aria-label="Сезон"></select></div>
+      <select id="i-style" aria-label="Стиль" style="margin-bottom:12px"></select>
+      <button class="btn full" onclick="saveItem()">Сохранить вещь</button>
+    </div>
+    <button class="btn ghost full" style="margin-top:10px" onclick="closeCam()">Отмена</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nmT">
+  <div class="mcard"><h3 id="nmT">Название образа</h3>
+    <input class="inp" id="outName" placeholder="Например: на прогулку" maxlength="40" style="margin-bottom:12px">
+    <div class="row"><button class="btn" onclick="confirmOutfit()">Сохранить образ</button><button class="btn ghost" onclick="$('nameModal').classList.add('hidden')">Отмена</button></div></div>
+</div>
+<input type="file" id="imp" accept="application/json" class="hidden">
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;t.setAttribute("role","status");document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+var CATS={top:"Верх",bottom:"Низ",shoes:"Обувь",outer:"Верхняя одежда",head:"Головной убор"};
+var SEASONS={any:"Круглый год",summer:"Лето",demi:"Демисезон",winter:"Зима"};
+var STYLES={casual:"Повседневный",business:"Деловой",sport:"Спортивный",festive:"Нарядный",home:"Домашний"};
+var OCC={study:"Учёба",work:"Работа",walk:"Прогулка",date:"Свидание",party:"Праздник",home:"Дом"};
+function opts(o,sel){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+o[k]+'</option>'}).join("")}
+
+/* ---------- storage (IndexedDB) ---------- */
+var DB;
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("wt4",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){DB=r.result;res()};r.onerror=function(){rej(r.error)}})}
+function kget(k){return new Promise(function(res){var q=DB.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(undefined)}})}
+function kset(k,v){return new Promise(function(res,rej){var t=DB.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})}
+
+/* ---------- auth: PBKDF2, соль, блокировка после неудач, сессия с токеном ---------- */
+var users={},fails={},me=null,items=[],outfits=[],enc=new TextEncoder();
+function b64(a){return btoa(String.fromCharCode.apply(null,new Uint8Array(a)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function hex(n){return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(n)),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+async function hashPw(pw,salt){var k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:210000},k,256))}
+function safeEq(a,b){if(a.length!==b.length)return false;var r=0;for(var i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0}
+function showAuth(){$("welcome").classList.add("hidden");$("auth").classList.remove("hidden");authTab(0)}
+function authTab(n){$("t-reg").classList.toggle("on",n===0);$("t-log").classList.toggle("on",n===1);$("f-pass2").classList.toggle("hidden",n===1);$("a-btn").textContent=n===0?"Создать аккаунт":"Войти";$("a-pass").autocomplete=n===0?"new-password":"current-password";$("a-err").textContent=""}
+function aerr(m){$("a-err").textContent=m}
+async function doAuth(){
+  if(!window.crypto||!crypto.subtle){aerr("Безопасный вход работает только по HTTPS. Откройте сайт по адресу с https://");return}
+  var nm=$("a-name").value.trim().toLowerCase(),pw=$("a-pass").value,reg=$("t-reg").classList.contains("on");
+  if(!/^[a-z0-9_.]{3,20}$/.test(nm)){aerr("Логин: 3–20 символов, латиница, цифры, _ и точка");return}
+  $("a-btn").disabled=true;
+  try{
+    var u;
+    if(reg){
+      if(pw.length<8||!/\d/.test(pw)||!/[A-Za-zА-Яа-яЁё]/.test(pw)){aerr("Пароль: минимум 8 символов, буквы и цифры");return}
+      if(pw!==$("a-pass2").value){aerr("Пароли не совпадают");return}
+      if(users[nm]){aerr("Такой логин уже занят");return}
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      u=users[nm]={id:uid(),name:nm,salt:b64(salt),h:await hashPw(pw,salt)};
+    }else{
+      var f=fails[nm]||{n:0,t:0};
+      if(Date.now()<f.t){aerr("Слишком много попыток. Подождите "+Math.ceil((f.t-Date.now())/1000)+" с");return}
+      u=users[nm];var ok=false;
+      if(u)ok=safeEq(await hashPw(pw,unb64(u.salt)),u.h);else await hashPw(pw,new Uint8Array(16));
+      if(!ok){f.n++;if(f.n>=5)f.t=Date.now()+Math.min(900,30*Math.pow(2,f.n-5))*1000;fails[nm]=f;await kset("fails",fails);aerr("Неверный логин или пароль");return}
+      delete fails[nm];await kset("fails",fails);
+    }
+    u.tok=hex(24);u.exp=Date.now()+7*864e5;await kset("users",users);
+    localStorage.setItem("wt_s",JSON.stringify({n:nm,t:u.tok}));
+    $("a-pass").value="";$("a-pass2").value="";
+    await startApp(u);
+  }catch(e){aerr("Не удалось выполнить вход. Попробуйте ещё раз.")}
+  finally{$("a-btn").disabled=false}
+}
+async function logout(){if(me){delete me.tok;await kset("users",users)}localStorage.removeItem("wt_s");location.reload()}
+
+/* ---------- app ---------- */
+var NAV=[["home","Главная","🏠"],["wardrobe","Гардероб","👗"],["podbor","Подбор","✨"],["fitting","Примерка","🧍"],["outfits","Образы","💚"],["ideas","Идеи","🔥"]];
+async function startApp(u){
+  me=u;items=(await kget("items_"+u.id))||[];outfits=(await kget("outfits_"+u.id))||[];
+  $("welcome").classList.add("hidden");$("auth").classList.add("hidden");$("app").classList.remove("hidden");
+  $("chip").textContent="@"+u.name;
+  $("topnav").innerHTML=NAV.map(function(n){return '<button data-t="'+n[0]+'" onclick="go(\''+n[0]+'\')">'+n[1]+'</button>'}).join("");
+  $("bnav").innerHTML=NAV.slice(0,5).map(function(n){return '<button data-t="'+n[0]+'" onclick="go(\''+n[0]+'\')"><i>'+n[2]+'</i>'+n[1]+'</button>'}).join("");
+  go("home");
+}
+async function saveItems(){await kset("items_"+me.id,items)}
+async function saveOutfits(){await kset("outfits_"+me.id,outfits)}
+var R={home:function(){renderHome()},wardrobe:function(){renderWard()},podbor:function(){renderPodbor()},fitting:function(){renderFit()},outfits:function(){renderOutfits()},ideas:function(){renderIdeas()}};
+function go(t){
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.remove("on")});
+  $("p-"+t).classList.add("on");
+  document.querySelectorAll("[data-t]").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-t")===t)});
+  window.scrollTo(0,0);R[t]();
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeCam();$("nameModal").classList.add("hidden")}});
+
+/* ---------- home + weather ---------- */
+var wx=null,tips=["Соберите образ вокруг одной яркой вещи — остальное пусть будет спокойным.","Вещь, которую вы давно не надевали, стоит попробовать в новом сочетании.","Один аксессуар меняет образ сильнее, чем кажется.","Базовые вещи нейтральных оттенков сочетаются почти со всем.","Образ, сохранённый с вечера, экономит утро."];
+function renderHome(){
+  var h=new Date().getHours(),g=h<6?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер";
+  $("p-home").innerHTML=
+  '<div class="hero"><p>'+g+', @'+esc(me.name)+'</p><h1>Что наденем сегодня?</h1><div class="stats"><span class="stat">Вещей: '+items.length+'</span><span class="stat">Образов: '+outfits.length+'</span></div></div>'+
+  '<div class="card"><div class="wx"><div class="wx-i" id="wxI">🌤</div><div><div class="wx-t" id="wxT">Погода не определена</div><div class="muted" id="wxD">Определите погоду — подберём образ под неё</div></div></div>'+
+  '<div class="tip" id="wxTip">Разрешите геолокацию или введите город.</div>'+
+  '<div class="row" id="wxB"><button class="btn" onclick="askWeather()">📍 Определить погоду</button></div>'+
+  '<div class="row" style="margin-top:10px"><input class="inp" id="wc" placeholder="Или введите город" style="flex:1;min-width:150px" onkeydown="if(event.key===\'Enter\')cityGo()"><button class="btn ghost" onclick="cityGo()">Найти</button></div></div>'+
+  '<div class="tiles"><button class="tile" onclick="go(\'wardrobe\')"><i>📷</i>Добавить вещи</button><button class="tile" onclick="go(\'podbor\')"><i>✨</i>Подобрать образ</button><button class="tile" onclick="go(\'fitting\')"><i>🧍</i>Примерить</button><button class="tile" onclick="go(\'ideas\')"><i>🔥</i>Идеи сезона</button></div>'+
+  '<div class="card"><b>Совет дня.</b> '+tips[Math.floor(Math.random()*tips.length)]+'<div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="exportData()">Сохранить копию гардероба</button><button class="btn ghost sm" onclick="$(\'imp\').click()">Загрузить копию</button></div></div>';
+  if(wx)paintWx();else{try{var c=JSON.parse(localStorage.getItem("wt_city"));if(c)loadWx(c.lat,c.lon,c.city)}catch(e){}}
+}
+function askWeather(){
+  if(!navigator.geolocation){$("wxD").textContent="Геолокация недоступна — введите город";return}
+  $("wxD").textContent="Определяем местоположение…";
+  navigator.geolocation.getCurrentPosition(function(p){loadWx(p.coords.latitude,p.coords.longitude,"")},function(){$("wxD").textContent="Нет доступа к геолокации — введите город ниже"},{timeout:9000});
+}
+async function cityGo(){
+  var q=$("wc").value.trim();if(!q)return;$("wxD").textContent="Ищем город…";
+  try{var r=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name="+encodeURIComponent(q))).json();
+    if(!r.results||!r.results.length){$("wxD").textContent="Город не найден — проверьте название";return}
+    var c=r.results[0];loadWx(c.latitude,c.longitude,c.name)}catch(e){$("wxD").textContent="Не удалось найти город — проверьте интернет"}
+}
+function wxDesc(c){
+  if(c===0)return["Ясно","☀️"];if(c<=3)return["Облачно","⛅"];if(c===45||c===48)return["Туман","🌫"];
+  if(c>=51&&c<=57)return["Морось","🌦"];if(c>=61&&c<=67)return["Дождь","🌧"];if(c>=71&&c<=77)return["Снег","❄️"];
+  if(c>=80&&c<=82)return["Ливень","🌧"];if(c===85||c===86)return["Снегопад","🌨"];if(c>=95)return["Гроза","⛈"];return["Облачно","⛅"];
+}
+function seasonBy(t){return t>=20?"summer":t>=8?"demi":"winter"}
+async function loadWx(lat,lon,city){
+  var d=$("wxD");if(d)d.textContent="Загружаем погоду…";
+  try{
+    var r=await(await fetch("https://api.open-meteo.com/v1/forecast?latitude="+(+lat).toFixed(3)+"&longitude="+(+lon).toFixed(3)+"&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1")).json();
+    var c=r.current,dd=wxDesc(c.weather_code);
+    wx={t:c.temperature_2m,feels:c.apparent_temperature,desc:dd[0],ico:dd[1],city:city,hi:r.daily.temperature_2m_max[0],lo:r.daily.temperature_2m_min[0],pop:r.daily.precipitation_probability_max[0]||0,season:seasonBy(c.apparent_temperature)};
+    if(city)localStorage.setItem("wt_city",JSON.stringify({lat:lat,lon:lon,city:city}));
+    paintWx();
+  }catch(e){if($("wxD"))$("wxD").textContent="Нет доступа к погоде — проверьте интернет"}
+}
+function paintWx(){
+  if(!$("wxT"))return;var s=wx;
+  $("wxI").textContent=s.ico;$("wxT").textContent=(s.city?s.city+", ":"")+Math.round(s.t)+"°C";
+  $("wxD").textContent=s.desc+", ощущается как "+Math.round(s.feels)+"°. Днём от "+Math.round(s.lo)+"° до "+Math.round(s.hi)+"°";
+  var tip=s.feels>=20?"Тепло — хватит лёгкого комплекта.":s.feels>=8?"Прохладно — нужен тёплый слой.":"Холодно — куртка и тёплые вещи обязательны.";
+  if(s.pop>=50)tip+=" Вероятность осадков "+s.pop+"% — возьмите зонт и закрытую обувь.";
+  $("wxTip").textContent=tip;
+  $("wxB").innerHTML='<button class="btn tag" onclick="todayLook()">✨ Образ на сегодня</button><button class="btn ghost" onclick="askWeather()">Обновить</button>';
+}
+function todayLook(){podSeason=wx.season;go("podbor");$("occ").value="walk";makeVariants()}
+
+/* ---------- backup ---------- */
+function exportData(){
+  var b=new Blob([JSON.stringify({v:1,items:items,outfits:outfits})],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="garderob-"+me.name+".json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+$("imp").addEventListener("change",async function(e){
+  var f=e.target.files[0];e.target.value="";if(!f||f.size>40e6)return;
+  try{var d=JSON.parse(await f.text()),ni=[],no=[];
+    (d.items||[]).forEach(function(i){if(i&&typeof i.photo==="string"&&i.photo.indexOf("data:image/")===0&&CATS[i.cat])ni.push({id:uid(),name:String(i.name||"Вещь").slice(0,40),cat:i.cat,season:SEASONS[i.season]?i.season:"any",style:STYLES[i.style]?i.style:"casual",photo:i.photo,col:i.col||null,oid:i.id})});
+    (d.outfits||[]).forEach(function(o){var ids=[];(o.itemIds||[]).forEach(function(x){ni.forEach(function(n){if(n.oid===x)ids.push(n.id)})});if(ids.length)no.push({id:uid(),name:String(o.name||"Образ").slice(0,40),itemIds:ids,created:String(o.created||"")})});
+    items=items.concat(ni);outfits=outfits.concat(no);await saveItems();await saveOutfits();toast("Загружено вещей: "+ni.length);go("home");
+  }catch(err){toast("Не удалось прочитать файл копии")}
+});
+
+/* ---------- wardrobe + camera ---------- */
+function renderWard(){
+  $("p-wardrobe").innerHTML='<h2 class="pane-title">Мой гардероб</h2><p class="pane-sub">Вещи с фото — основа всех подборов. Чем больше вещей, тем интереснее образы.</p>'+
+  '<button class="btn tag" style="margin-bottom:18px" onclick="openCam()">📷 Добавить вещь</button><div class="grid">'+
+  (items.length?items.slice().reverse().map(function(i){return '<div class="it"><img src="'+i.photo+'" alt="'+esc(i.name)+'"><div><b>'+esc(i.name)+'</b><span class="muted">'+CATS[i.cat]+", "+SEASONS[i.season].toLowerCase()+", "+STYLES[i.style].toLowerCase()+'</span><br><button class="del" onclick="delItem(\''+i.id+'\')">Удалить</button></div></div>'}).join(""):'<div class="empty" style="grid-column:1/-1">Здесь пока пусто. Сфотографируйте первую вещь — например, любимые джинсы.</div>')+'</div>';
+}
+async function delItem(id){items=items.filter(function(i){return i.id!==id});outfits.forEach(function(o){o.itemIds=o.itemIds.filter(function(x){return x!==id})});outfits=outfits.filter(function(o){return o.itemIds.length});await saveItems();await saveOutfits();renderWard();toast("Вещь удалена")}
+var camStream=null,camFace="environment",camRq=0,photo=null,colr=null;
+function openCam(){
+  $("i-cat").innerHTML=opts(CATS);$("i-season").innerHTML=opts(SEASONS);$("i-style").innerHTML=opts(STYLES);$("i-name").value="";
+  $("camModal").classList.remove("hidden");$("shot").classList.add("hidden");$("cv").classList.remove("hidden");
+  $("itemForm").classList.add("hidden");$("camCtl").classList.remove("hidden");photo=null;startCam();
+}
+function stopCam(){camRq++;if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null}$("cv").srcObject=null}
+async function startCam(){
+  stopCam();var rq=++camRq,st=$("cs"),er=null,s=null;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent="Встроенная камера работает только на сайте с HTTPS. Нажмите «Камера телефона» или выберите фото из галереи.";return}
+  st.textContent="Разрешите доступ к камере в браузере…";
+  var tries=[{audio:false,video:{facingMode:{ideal:camFace},width:{ideal:1280},height:{ideal:1280}}},{audio:false,video:true}];
+  for(var i=0;i<tries.length&&!s;i++){try{s=await navigator.mediaDevices.getUserMedia(tries[i])}catch(e){er=e}}
+  if(rq!==camRq||$("camModal").classList.contains("hidden")){if(s)s.getTracks().forEach(function(t){t.stop()});return}
+  if(!s){st.textContent=er&&(er.name==="NotAllowedError"||er.name==="SecurityError")?"Доступ к камере запрещён. Разрешите его в настройках сайта или нажмите «Камера телефона».":"Камера не найдена. Нажмите «Камера телефона» или выберите фото из галереи.";return}
+  camStream=s;var v=$("cv");v.srcObject=s;v.muted=true;
+  try{await v.play()}catch(e){}
+  st.textContent="Наведите камеру на вещь и нажмите «Снять».";
+}
+function flipCam(){camFace=camFace==="environment"?"user":"environment";startCam()}
+function shoot(){
+  var v=$("cv");if(!camStream||!v.videoWidth){$("fcam").click();return}
+  grab(v,v.videoWidth,v.videoHeight);
+}
+function grab(src,w,h){
+  var k=Math.min(1,800/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  photo=c.toDataURL("image/jpeg",.78);
+  var s=document.createElement("canvas");s.width=s.height=12;var x=s.getContext("2d");x.drawImage(c,c.width*.3,c.height*.3,c.width*.4,c.height*.4,0,0,12,12);
+  var d=x.getImageData(0,0,12,12).data,r=0,g=0,b=0,n=144;for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}colr=rgb2hsl(r/n,g/n,b/n);
+  stopCam();$("shot").src=photo;$("shot").classList.remove("hidden");$("cv").classList.add("hidden");
+  $("camCtl").classList.add("hidden");$("itemForm").classList.remove("hidden");$("cs").textContent="Фото готово. Подпишите вещь и сохраните.";$("i-name").focus();
+}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;
+  if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h:h,s:s,l:l}}
+function fromFile(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){grab(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};
+  im.onerror=function(){toast("Не удалось открыть это изображение")};im.src=u;
+}
+$("fcam").addEventListener("change",fromFile);$("fgal").addEventListener("change",fromFile);
+function closeCam(){stopCam();$("camModal").classList.add("hidden")}
+async function saveItem(){
+  var n=$("i-name").value.trim();if(!n){toast("Подпишите вещь");return}if(!photo){toast("Сначала сделайте фото");return}
+  var it={id:uid(),name:n,cat:$("i-cat").value,season:$("i-season").value,style:$("i-style").value,photo:photo,col:colr};
+  items.push(it);
+  try{await saveItems()}catch(e){items.pop();toast("Не хватает места на устройстве. Удалите старые вещи.");return}
+  closeCam();renderWard();toast("Вещь добавлена")
+}
+
+/* ---------- подбор ---------- */
+var podSeason="any",lastVars=[];
+function renderPodbor(){
+  $("p-podbor").innerHTML='<h2 class="pane-title">Подбор образа</h2><p class="pane-sub">Выберите случай и сезон. Мы учтём стиль, сочетание цветов и погоду, если вы её определили.</p>'+
+  '<div class="card"><div class="sel"><select id="occ" aria-label="Случай">'+opts(OCC)+'</select><select id="pseason" aria-label="Сезон">'+opts(SEASONS,podSeason)+'</select></div><button class="btn full" onclick="makeVariants()">✨ Показать варианты</button></div><div id="vars"></div>';
+}
+var STY={study:["casual","business"],work:["business","casual"],walk:["casual","sport"],date:["festive","casual"],party:["festive"],home:["home","casual"]};
+function neutral(c){return !c||c.s<.2||c.l<.15||c.l>.88}
+function colOk(a,b){if(neutral(a.col)||neutral(b.col))return 1;var d=Math.abs(a.col.h-b.col.h);d=Math.min(d,360-d);return d<35||d>150?1:0}
+function scoreOf(v,occ){var s=0,i,j;for(i=0;i<v.length;i++){if(STY[occ].indexOf(v[i].style)>=0)s+=1.5}
+  for(i=0;i<3;i++)for(j=i+1;j<3;j++)s+=colOk(v[i],v[j]);if(v[3]&&v[3].cat==="outer")s+=colOk(v[0],v[3]);return s}
+function makeVariants(){
+  var occ=$("occ").value;podSeason=$("pseason").value;var box=$("vars");
+  var pool=items.filter(function(i){return podSeason==="any"||i.season===podSeason||i.season==="any"});
+  function by(c){return pool.filter(function(i){return i.cat===c})}
+  var T=by("top"),B=by("bottom"),S=by("shoes"),O=by("outer"),H=by("head");
+  if(!T.length||!B.length||!S.length){box.innerHTML='<div class="empty">Для подбора нужны верх, низ и обувь выбранного сезона. Добавьте недостающее в гардеробе.</div>';return}
+  var cold=wx&&wx.feels<10&&O.length,combos=[];
+  T.forEach(function(t){B.forEach(function(b){S.forEach(function(s){
+    if(!cold)combos.push([t,b,s]);
+    O.forEach(function(o){combos.push([t,b,s,o])});
+    if(!cold)H.forEach(function(h){combos.push([t,b,s,h])});
+  })})});
+  combos.forEach(function(c){c.sc=scoreOf(c,occ)+Math.random()*.9});
+  combos.sort(function(a,b){return b.sc-a.sc});
+  var pick=[];
+  [2,1,0].forEach(function(minDiff){
+    for(var i=0;i<combos.length&&pick.length<4;i++){
+      var c=combos[i];if(pick.indexOf(c)>=0)continue;
+      var ok=pick.every(function(p){var same=c.filter(function(x){return p.indexOf(x)>=0}).length;return Math.max(c.length,p.length)-same>=Math.max(minDiff,1)});
+      if(ok)pick.push(c);
+    }
+  });
+  lastVars=pick;
+  box.innerHTML='<div class="vars">'+pick.map(function(v,i){
+    return '<div class="card"><h3 style="font-size:16px">Вариант '+(i+1)+'</h3><p class="muted">'+(v.sc>=5.5?"Отлично подходит по стилю и цвету":"Сочетается гармонично")+'</p><div class="thumbs">'+v.map(function(x){return '<img src="'+x.photo+'" alt="'+esc(x.name)+'">'}).join("")+'</div><p class="muted">'+v.map(function(x){return esc(x.name)}).join(", ")+'</p><div class="row" style="margin-top:12px"><button class="btn sm" onclick="fitVar('+i+')">🧍 Примерить</button><button class="btn ghost sm" onclick="saveVar('+i+')">💚 Сохранить</button></div></div>'}).join("")+'</div>'+(wx&&wx.pop>=50?'<p class="muted" style="margin-top:12px">Ожидаются осадки — лучше выбрать вариант с закрытой обувью.</p>':"");
+}
+function fitVar(i){equipped={};lastVars[i].forEach(function(x){equipped[x.cat]=x});go("fitting")}
+var pending=null;
+function saveVar(i){askName(lastVars[i].map(function(x){return x.id}))}
+function askName(ids){pending=ids;$("outName").value="";$("nameModal").classList.remove("hidden");$("outName").focus()}
+async function confirmOutfit(){
+  outfits.push({id:uid(),name:$("outName").value.trim()||"Мой образ",itemIds:pending,created:new Date().toLocaleDateString("ru-RU")});
+  await saveOutfits();$("nameModal").classList.add("hidden");go("outfits");toast("Образ сохранён")
+}
+
+/* ---------- примерочная ---------- */
+var equipped={},rotY=0,fitTab="top";
+function zimg(z){var it=equipped[z];return it?'<img src="'+it.photo+'" alt="'+esc(it.name)+'">':'+ '+CATS[z].split(" ")[0].toLowerCase()}
+function renderFit(){
+  var Z=function(c,z,x){return '<button class="zone '+c+'" data-z="'+z+'" onclick="zoneTap(\''+z+'\')" aria-label="'+CATS[z]+'">'+zimg(z)+'</button>'};
+  $("p-fitting").innerHTML='<h2 class="pane-title">Примерочная</h2><p class="pane-sub">Выбирайте вещи справа или нажимайте на зоны манекена. Потяните манекен в сторону, чтобы повернуть.</p><div class="fit"><div class="stage"><div class="persp"><div class="rot" id="rot"><div class="mq">'+
+  '<svg viewBox="0 0 170 330" aria-hidden="true"><g fill="#D3E3DB"><circle cx="85" cy="26" r="20"/><path d="M45 62h80l10 100-12 4-4 90h-22l-3-86h-6l-3 86H63l-4-90-12-4z"/></g></svg>'+
+  Z("z-head","head")+Z("z-outer","outer")+Z("z-top","top")+Z("z-bottom","bottom")+Z("z-shoe","shoes")+Z("z-shoe r","shoes")+'</div></div></div></div>'+
+  '<div class="panel"><div class="ftabs" id="ftabs"></div><div class="fgrid" id="fgrid"></div><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="equipped={};refreshZ();fgrid()">Снять всё</button><button class="btn" onclick="fitSave()">Сохранить образ</button></div></div></div>';
+  rotY=0;ftabs();
+}
+function refreshZ(){document.querySelectorAll(".zone").forEach(function(el){el.innerHTML=zimg(el.getAttribute("data-z"))})}
+function zoneTap(z){if(equipped[z]){delete equipped[z];refreshZ()}fitTab=z;ftabs()}
+function ftabs(){$("ftabs").innerHTML=Object.keys(CATS).map(function(k){return '<button class="'+(k===fitTab?"on":"")+'" onclick="fitTab=\''+k+'\';ftabs()">'+CATS[k]+'</button>'}).join("");fgrid()}
+function fgrid(){
+  var l=items.filter(function(i){return i.cat===fitTab});
+  $("fgrid").innerHTML=l.length?l.map(function(i){return '<button class="'+(equipped[fitTab]&&equipped[fitTab].id===i.id?"on":"")+'" onclick="equip(\''+i.id+'\')" aria-label="'+esc(i.name)+'"><img src="'+i.photo+'" alt=""></button>'}).join(""):'<div class="empty" style="grid-column:1/-1">В категории «'+CATS[fitTab]+'» пока нет вещей.</div>';
+}
+function equip(id){var it=items.filter(function(i){return i.id===id})[0];if(!it)return;if(equipped[it.cat]&&equipped[it.cat].id===id)delete equipped[it.cat];else equipped[it.cat]=it;refreshZ();fgrid()}
+function fitSave(){var ids=Object.keys(equipped).map(function(k){return equipped[k].id});if(!ids.length){toast("Сначала наденьте что-нибудь");return}askName(ids)}
+(function(){var d=false,sx=0,sr=0;
+  document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest(".stage")){d=true;sx=e.clientX;sr=rotY}});
+  document.addEventListener("pointermove",function(e){if(!d)return;rotY=Math.max(-38,Math.min(38,sr+(e.clientX-sx)*.4));var r=$("rot");if(r)r.style.transform="rotateY("+rotY+"deg)"});
+  ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){d=false})});
+})();
+
+/* ---------- образы, идеи ---------- */
+function renderOutfits(){
+  var l=outfits.slice().reverse().map(function(o){
+    var its=o.itemIds.map(function(id){return items.filter(function(i){return i.id===id})[0]}).filter(Boolean);
+    return '<div class="card"><h3 style="font-size:16px">'+esc(o.name)+'</h3><p class="muted">'+esc(o.created)+', вещей: '+its.length+'</p><div class="thumbs">'+its.map(function(i){return '<img src="'+i.photo+'" alt="'+esc(i.name)+'">'}).join("")+'</div><div class="row"><button class="btn ghost sm" onclick="loadOutfit(\''+o.id+'\')">🧍 Примерить снова</button><button class="del" onclick="delOutfit(\''+o.id+'\')">Удалить</button></div></div>'}).join("");
+  $("p-outfits").innerHTML='<h2 class="pane-title">Мои образы</h2><p class="pane-sub">Сохранённые комплекты — утром просто откройте готовый ответ.</p>'+(l||'<div class="empty">Пока ничего нет. Соберите образ в подборе или примерочной и сохраните его.</div>');
+}
+async function delOutfit(id){outfits=outfits.filter(function(o){return o.id!==id});await saveOutfits();renderOutfits();toast("Образ удалён")}
+function loadOutfit(id){var o=outfits.filter(function(x){return x.id===id})[0];if(!o)return;equipped={};o.itemIds.forEach(function(x){items.forEach(function(i){if(i.id===x)equipped[i.cat]=i})});go("fitting")}
+function renderIdeas(){
+  var P=function(a){return '<div class="pal">'+a.map(function(c){return '<span style="background:'+c+'"></span>'}).join("")+'</div>'};
+  var steps=[["Сфотографируйте вещь","В гардеробе нажмите «Добавить вещь» и снимите её на нейтральном фоне."],["Подпишите","Название, категория, сезон и стиль помогают понять, когда вещь носить."],["Получите варианты","В подборе выберите случай — получите до четырёх разных комплектов."],["Примерьте и сохраните","Проверьте образ на манекене и сохраните в «Мои образы»."]];
+  $("p-ideas").innerHTML='<h2 class="pane-title">Идеи сезона</h2><p class="pane-sub">Вдохновение, а собирать образ лучше из вещей, которые уже есть.</p>'+
+  '<div class="card tr"><h3>Оверсайз-слои</h3><p class="muted">Широкая рубашка поверх топа и прямые джинсы. Свободно, но собранно.</p>'+P(["#A6D9C9","#76BBA9","#F4F9F7","#0B3B36"])+'</div>'+
+  '<div class="card tr"><h3>Классика со спортом</h3><p class="muted">Пиджак и кроссовки: рабочий образ без скуки.</p>'+P(["#2E3A3A","#FFFFFF","#C9D8D2"])+'</div>'+
+  '<div class="card tr"><h3>Одно яркое пятно</h3><p class="muted">Весь образ спокойный, одна вещь заметная.</p>'+P(["#F5D547","#E8EFEB","#0B3B36"])+'<button class="btn sm" style="margin-top:12px" onclick="go(\'podbor\')">Проверить свой гардероб</button></div>'+
+  '<div class="card"><h3 style="margin-bottom:8px;font-size:16px">Как это работает</h3>'+steps.map(function(s){return '<div class="step"><div><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div></div>'}).join("")+'</div>';
+}
+
+/* ---------- запуск ---------- */
+(async function(){
+  try{await idb()}catch(e){toast("Браузер не даёт сохранять данные. Отключите приватный режим.");return}
+  users=(await kget("users"))||{};fails=(await kget("fails"))||{};
+  try{var s=JSON.parse(localStorage.getItem("wt_s"));
+    if(s&&users[s.n]&&users[s.n].tok&&safeEq(users[s.n].tok,String(s.t))&&users[s.n].exp>Date.now())await startApp(users[s.n]);
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
